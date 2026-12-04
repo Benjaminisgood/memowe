@@ -1,0 +1,6 @@
+.env*
+.venv/
+private_media/
+*.sqlite3*
+__pycache__/
+**/__pycache__/

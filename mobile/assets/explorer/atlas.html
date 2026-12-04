@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; connect-src https://tiles.openfreemap.org blob:; worker-src blob:; child-src blob:; img-src 'self' file: blob: data: https://tiles.openfreemap.org; font-src 'self' data:">
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+html,body,#map{width:100%;height:100%;margin:0;background:#ece4c9;font:13px -apple-system,sans-serif}
+.pin{width:24px;height:24px;background:#df6a54;border:3px solid #fff7de;border-radius:60% 60% 60% 12%;transform:rotate(-45deg);box-shadow:-2px 2px 0 #864d48}
+.pin:before{content:'';width:7px;height:7px;border-radius:50%;background:#fff7de;position:absolute;top:8px;left:8px}
+#notice{position:absolute;left:10px;top:10px;max-width:68%;padding:6px 10px;border-radius:12px;color:#fff;background:#304842ec;pointer-events:none}
+.maplibregl-ctrl-attrib{font:10px -apple-system,sans-serif}
+</style>
+</head>
+<body>
+<div id="map" aria-label="可点选的真实矢量地图"></div><div id="notice" role="status">正在打开实地地图…</div>
+<script src="maplibre-gl.js"></script>
+<script>
+'use strict';
+const notice = document.getElementById('notice');
+const source = 'openmaptiles';
+const tileSource = 'https://tiles.openfreemap.org/planet';
+const font = ['Noto Sans Regular'];
+const mix = (z1, width1, z2, width2) => ['interpolate', ['linear'], ['zoom'], z1, width1, z2, width2];
+const style = {
+  version:8, glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  sources:{openmaptiles:{type:'vector',url:tileSource},
+    relief:{type:'raster',tileSize:256,maxzoom:6,tiles:['https://tiles.openfreemap.org/natural_earth/ne2sr/{z}/{x}/{y}.png']}},
+  light:{anchor:'viewport',color:'#ffe7b5',intensity:0.45,position:[1.5,220,40]},
+  layers:[
+    {id:'paper',type:'background',paint:{'background-color':'#f1eacf'}},
+    {id:'relief',type:'raster',source:'relief',maxzoom:7,paint:{'raster-opacity':0.55,'raster-saturation':-0.45}},
+    {id:'vegetation',type:'fill',source,'source-layer':'landcover',paint:{'fill-color':['match',['get','class'],'wood','#a4c29c','grass','#c9d7ac','farmland','#d7d3a6','#e2d9ba'],'fill-opacity':0.86}},
+    {id:'parks',type:'fill',source,'source-layer':'park',paint:{'fill-color':'#b6d3aa','fill-opacity':0.72}},
+    {id:'blocks',type:'fill',source,'source-layer':'landuse',minzoom:10,paint:{'fill-color':['match',['get','class'],'residential','#e2d7bc','industrial','#d3c5b9','cemetery','#bfd3ab','#e6dbba'],'fill-opacity':0.45}},
+    {id:'pond',type:'fill',source,'source-layer':'water',paint:{'fill-color':'#94cfd1','fill-outline-color':'#79b7bd'}},
+    {id:'stream',type:'line',source,'source-layer':'waterway',paint:{'line-color':'#91c7ce','line-width':mix(5,0.8,16,4)}},
+    {id:'road-edge',type:'line',source,'source-layer':'transportation',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#c6b691','line-width':mix(6,1,18,11)}},
+    {id:'road',type:'line',source,'source-layer':'transportation',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['match',['get','class'],['motorway','trunk'],'#efc281','rail','#c4ada7','#fff5d9'],'line-width':mix(6,0.6,18,8)}},
+    {id:'buildings',type:'fill-extrusion',source,'source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],5],0,'#ebc6ac',20,'#d5ab98',75,'#c19da5'],'fill-extrusion-height':['coalesce',['get','render_height'],5], 'fill-extrusion-base':['coalesce',['get','render_min_height'],0], 'fill-extrusion-opacity':0.9}},
+    {id:'roads-text',type:'symbol',source,'source-layer':'transportation_name',minzoom:13,layout:{'symbol-placement':'line','text-font':font,'text-field':['coalesce',['get','name:zh-Hans'],['get','name:zh'],['get','name']],'text-size':12,'text-rotation-alignment':'map'},paint:{'text-color':'#6d6756','text-halo-color':'#fff8df','text-halo-width':1.7}},
+    {id:'place-name',type:'symbol',source,'source-layer':'place',layout:{'text-font':font,'text-field':['coalesce',['get','name:zh-Hans'],['get','name:zh'],['get','name']],'text-size':13},paint:{'text-color':'#575b4c','text-halo-color':'#fff4d9','text-halo-width':1.5}}
+  ]
+};
+let map, marker, editable=false, prepared=false;
+let lastError='';
+window.atlasState=()=>({prepared,ready:!!map?.getLayer('road-edge'),roads:map?.getLayer('road-edge')?map.queryRenderedFeatures({layers:['road-edge']}).length:0,notice:notice.textContent,lastError});
+function report(type, values={}) {
+  if (window.AtlasChannel) window.AtlasChannel.postMessage(JSON.stringify({type,...values}));
+}
+function status(message) { notice.hidden=!message; notice.textContent=message; }
+function showPin(lng,lat,focus,detail) {
+  if (!map || !Number.isFinite(lng) || !Number.isFinite(lat)) return;
+  if (!marker) {
+    const anchor=document.createElement('div'), point=document.createElement('div');
+    point.className='pin'; anchor.appendChild(point);
+    marker=new maplibregl.Marker({element:anchor,anchor:'bottom'});
+  }
+  marker.setLngLat([lng,lat]).addTo(map);
+  if (focus) map.jumpTo({center:[lng,lat],zoom:16.4,pitch:detail?48:12,bearing:detail?-18:0});
+}
+window.setLandmarkPin=function(png) {
+  if (!marker || editable) return;
+  const art=document.createElement('img');
+  art.width=64; art.height=64; art.alt=''; art.style.display='block';
+  art.src='data:image/png;base64,'+png;
+  marker.getElement().replaceChildren(art);
+};
+window.showPin=showPin;
+window.startAtlas=function(options) {
+  if(prepared) return;
+  prepared=true; editable=options.edit;
+  try {
+    const hasPin=typeof options.lng==='number' && typeof options.lat==='number';
+    map=new maplibregl.Map({container:'map',style,center:hasPin?[options.lng,options.lat]:[15,20],
+      zoom:hasPin?16.4:1.4,pitch:hasPin&&!editable?48:0,bearing:hasPin&&!editable?-18:0,
+      attributionControl:{compact:true},maxPitch:65,minZoom:0,maxZoom:19,renderWorldCopies:true});
+    map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+    map.addControl(new maplibregl.ScaleControl({unit:'metric',maxWidth:85}),'bottom-left');
+    if (hasPin) showPin(options.lng,options.lat,false,!editable);
+    map.on('click',event=>{
+      if (!editable) return;
+      const lng=((event.lngLat.lng+180)%360+360)%360-180, lat=event.lngLat.lat;
+      showPin(lng,lat,false,false); report('pin',{lng,lat});
+    });
+    let loaded=false;
+    map.on('sourcedata',event=>{
+      if(event.sourceId===source && event.tile && event.isSourceLoaded){
+        loaded=true; status('');
+      }
+    });
+    map.on('idle',()=>{if(loaded) status('');});
+    map.on('error',event=>{lastError=String(event.error?.message||event.error||'');if(!loaded)status('街道图层暂未加载，可手动输入坐标');});
+    setTimeout(()=>{if(!loaded)status('街道图层暂未加载，可手动输入坐标');},7000);
+  } catch(error) { lastError=String(error); status('此设备暂时无法绘制地图'); report('unavailable'); }
+};
+</script>
+</body></html>

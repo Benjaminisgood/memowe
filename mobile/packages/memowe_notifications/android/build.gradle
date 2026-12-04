@@ -1,0 +1,28 @@
+apply plugin: 'com.android.library'
+
+group = 'app.memowe.notifications'
+version = '0.1.0'
+
+def useFcm = System.getenv('MEMOWE_ENABLE_FCM') == '1' || project.findProperty('memoweEnableFcm') == 'true'
+
+android {
+    namespace 'app.memowe.notifications'
+    compileSdk 36
+    defaultConfig { minSdk 24 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main {
+            java.srcDir(useFcm ? 'src/fcm/java' : 'src/noFcm/java')
+            if (useFcm) manifest.srcFile 'src/fcm/AndroidManifest.xml'
+        }
+    }
+}
+dependencies {
+    if (useFcm) {
+        implementation platform('com.google.firebase:firebase-bom:34.6.0')
+        implementation 'com.google.firebase:firebase-messaging'
+    }
+}

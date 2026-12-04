@@ -1,0 +1,73 @@
+x-app: &app
+  build: ./server
+  env_file: .env
+  environment: &api-env
+    MEMOWE_SECRET_KEY: ${MEMOWE_SECRET_KEY:?set the Django secret key}
+    DATABASE_URL: postgresql://memowe:${POSTGRES_PASSWORD:?set an alphanumeric database password}@db:5432/memowe
+    MEMOWE_ALLOWED_HOSTS: ${MEMOWE_DOMAIN:?set your API hostname},localhost,127.0.0.1
+    MEMOWE_MEDIA_ROOT: /data/media
+  volumes:
+    - media:/data
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: memowe
+      POSTGRES_USER: memowe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U memowe"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    command: python manage.py migrate --noinput
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  art:
+    <<: *app
+    command: python manage.py render_art
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  push:
+    <<: *app
+    command: python manage.py send_push
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  chat-agent:
+    <<: *app
+    command: python manage.py process_chat_agent
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  edge:
+    image: caddy:2
+    environment:
+      MEMOWE_DOMAIN: ${MEMOWE_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+    depends_on:
+      - api
+    restart: unless-stopped
+volumes:
+  db:
+  media:
+  tls:

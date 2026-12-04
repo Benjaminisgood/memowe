@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no"
+    />
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #fae8d0;
+        color: #392c34;
+        font:
+          600 14px -apple-system,
+          sans-serif;
+        user-select: none;
+      }
+      #view {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        touch-action: none;
+      }
+      #pad {
+        position: fixed;
+        left: 20px;
+        bottom: 23px;
+        width: 104px;
+        height: 104px;
+        border-radius: 100%;
+        background: #40363c66;
+        border: 2px solid #fffc;
+        box-shadow: 0 3px 10px #35251b28;
+        touch-action: none;
+      }
+      #stick {
+        position: absolute;
+        left: 32px;
+        top: 32px;
+        width: 36px;
+        height: 36px;
+        border-radius: 100%;
+        background: #fff9e8;
+        border: 2px solid #674e49;
+        pointer-events: none;
+      }
+      #memory,
+      #street {
+        position: fixed;
+        right: 14px;
+        bottom: 35px;
+        border: 2px solid #604349;
+        border-radius: 24px;
+        background: #fff1be;
+        color: #3b3033;
+        padding: 13px 16px;
+        font:
+          700 15px -apple-system,
+          sans-serif;
+        box-shadow: 0 3px 0 #674e49;
+      }
+      #hint {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        border-radius: 16px;
+        background: #302531a8;
+        color: white;
+        padding: 6px 13px;
+        font-size: 12px;
+        pointer-events: none;
+      }
+      #street {
+        background: #e5f4df;
+        color: #214c40;
+      }
+      #memory:not([hidden]) + #street {
+        bottom: 91px;
+      }
+      #memory[hidden],
+      #street[hidden] {
+        display: none;
+      }
+      #camera {
+        position: fixed;
+        right: 12px;
+        top: 46px;
+        border: 1px solid #fffc;
+        border-radius: 18px;
+        background: #354740bf;
+        color: white;
+        font:
+          600 12px -apple-system,
+          sans-serif;
+        padding: 7px 12px;
+      }
+      .nameplate {
+        position: fixed;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+        background: #fff3d9de;
+        color: #674c38;
+        border-radius: 10px;
+        padding: 2px 5px;
+        font:
+          600 10px -apple-system,
+          sans-serif;
+      }
+      .nameplate.remote {
+        color: white;
+        background: #36746bf0;
+      }
+      .nameplate.remote:before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        background: #bcf6b7;
+        border-radius: 50%;
+        margin-right: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #pair,
+      #voiceCancel {
+        border: 1px solid #fffc;
+        border-radius: 18px;
+        background: #35584e;
+        color: white;
+        padding: 7px 12px;
+        font: inherit;
+      }
+      #pair {
+        position: fixed;
+        left: 12px;
+        top: 46px;
+        font-size: 12px;
+      }
+      #voicePickBar {
+        position: fixed;
+        top: 9px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 20px;
+        padding: 4px 4px 4px 13px;
+        background: #fff3db;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px #372a3933;
+        font-size: 13px;
+      }
+      .voicePin {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 50% 50% 50% 6px;
+        background: #684960;
+        color: #fff3d9;
+        border: 2px solid #fff3d9;
+        font: 700 18px system-ui;
+        box-shadow: 0 1px 4px #362e3799;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view" aria-label="可行走的三维地点"></canvas>
+    <div id="hint">拖动旋转 · 双指缩放</div>
+    <div id="people"></div>
+    <div id="voiceMarkers"></div>
+    <div id="voicePickBar" hidden>
+      <span id="voicePickHint"></span
+      ><button id="voiceCancel" type="button">取消</button>
+    </div>
+    <button id="pair" hidden type="button">看我们</button>
+    <div id="pad" role="slider" aria-label="移动摇杆"><i id="stick"></i></div>
+    <button id="memory" hidden>翻开这里的回忆</button>
+    <button id="street" hidden>走到街上</button>
+    <button id="camera" aria-label="切换场景全景与跟随角色">跟随角色</button>
+    <script src="world.min.js"></script>
+  </body>
+</html>

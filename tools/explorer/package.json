@@ -1,0 +1,1 @@
+{"name":"memowe-place-explorer","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"@dimforge/rapier3d-compat":"0.21.0","maplibre-gl":"5.17.0","three":"0.187.0"},"devDependencies":{"esbuild":"0.28.2"}}

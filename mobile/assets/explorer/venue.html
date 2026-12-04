@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #d4c6bd;
+        color: #233e36;
+        font-family: -apple-system, "PingFang SC", sans-serif;
+        user-select: none;
+      }
+      #view {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        touch-action: none;
+      }
+      #overlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      .item,
+      #inspect,
+      .scale {
+        border: 1px solid #fdf3dabe;
+        box-shadow: 0 2px 8px #1d251a25;
+        font:
+          650 12px -apple-system,
+          "PingFang SC",
+          sans-serif;
+        line-height: 1.24;
+        white-space: nowrap;
+        border-radius: 16px;
+        pointer-events: auto;
+        touch-action: manipulation;
+      }
+      .item {
+        position: absolute;
+        left: 0;
+        top: 0;
+        background: #fff6e4f2;
+        color: #393a2b;
+        padding: 5px 9px;
+        max-width: 36vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #zoom {
+        position: absolute;
+        right: 9px;
+        top: 9px;
+        display: flex;
+        gap: 4px;
+      }
+      .scale {
+        color: #294a43;
+        background: #fff8e9ed;
+        width: 33px;
+        height: 32px;
+        font-size: 19px;
+        display: grid;
+        place-content: center;
+      }
+      #badge[hidden],
+      .item[hidden] {
+        display: none;
+      }
+      #fade {
+        position: fixed;
+        inset: 0;
+        background: #f9ead6;
+        opacity: 1;
+        pointer-events: none;
+        transition: opacity 0.35s;
+      }
+      body.ready #fade {
+        opacity: 0;
+      }
+      body.leaving #fade {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view" aria-label="可以转动、放大的立体展厅"></canvas>
+    <div id="overlay">
+      <div id="labels"></div>
+      <div id="zoom">
+        <button class="scale" id="minus" aria-label="拉远">−</button
+        ><button class="scale" id="plus" aria-label="拉近">+</button>
+      </div>
+    </div>
+    <div id="fade"></div>
+    <script src="venue.min.js"></script>
+  </body>
+</html>

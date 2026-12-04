@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #b9cfad;
+        color: #2e4b40;
+        font:
+          600 14px -apple-system,
+          "PingFang SC",
+          sans-serif;
+        overflow: hidden;
+        user-select: none;
+      }
+      #view {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        touch-action: none;
+      }
+      #labels {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      button {
+        appearance: none;
+        color: #29483e;
+        background: #fff6dfec;
+        border: 1px solid #b7b398;
+        box-shadow: 0 2px 6px #3a4e3629;
+        border-radius: 18px;
+        font:
+          650 13px -apple-system,
+          "PingFang SC",
+          sans-serif;
+        padding: 8px 12px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:active {
+        background: #efd9a8;
+      }
+      .label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        max-width: 34vw;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        pointer-events: auto;
+        padding: 6px 10px;
+        background: #fffae9f5;
+        border: 1px solid #e8d8b4;
+      }
+      .label.venue {
+        background: #335b4fed;
+        color: #fff1c9;
+        border: 1px solid #ead7a5;
+      }
+      .bar {
+        position: fixed;
+        right: 10px;
+        top: 11px;
+        display: flex;
+        gap: 5px;
+      }
+      .zoom {
+        position: fixed;
+        right: 10px;
+        bottom: 12px;
+        display: flex;
+        gap: 4px;
+      }
+      .zoom button {
+        font-size: 18px;
+        width: 33px;
+        padding: 4px 0;
+      }
+      #chooser {
+        position: fixed;
+        right: 10px;
+        top: 49px;
+        max-width: 90vw;
+        max-height: 66vh;
+        overflow: auto;
+        display: grid;
+        gap: 3px;
+        padding: 6px;
+        border-radius: 13px;
+        background: #fff6e7f5;
+        box-shadow: 0 2px 10px #4257442d;
+      }
+      #chooser section > div {
+        display: grid;
+      }
+      #chooser h2 {
+        margin: 3px 4px 2px;
+        padding: 4px 8px;
+        border-bottom: 1px solid #d7c8a5;
+        color: #6d745b;
+        font-size: 11px;
+        font-weight: 650;
+      }
+      #chooser button {
+        background: none;
+        border: 0;
+        border-radius: 5px;
+        box-shadow: none;
+        text-align: left;
+      }
+      #fade {
+        position: fixed;
+        inset: 0;
+        background: #f9ead9;
+        opacity: 1;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      body.ready #fade {
+        opacity: 0;
+      }
+      body.leaving #fade {
+        opacity: 1;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .nameplate {
+        position: fixed;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+        background: #fff3d9de;
+        color: #674c38;
+        border-radius: 10px;
+        padding: 2px 5px;
+        font:
+          600 10px -apple-system,
+          sans-serif;
+      }
+      .nameplate.remote {
+        color: white;
+        background: #36746bf0;
+      }
+      .nameplate.remote:before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        background: #bcf6b7;
+        border-radius: 50%;
+        margin-right: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view" aria-label="可以点击建筑进入的立体街区"></canvas>
+    <div id="labels"></div>
+    <div id="people"></div>
+    <div class="bar">
+      <button id="portrait" hidden>看我们</button
+      ><button id="overview">街区全景</button
+      ><button id="destinationsToggle" aria-expanded="false">地点 ▾</button>
+    </div>
+    <div id="chooser" hidden>
+      <section id="memorySection" hidden>
+        <h2>我们的地标</h2>
+        <div id="memoryList"></div>
+      </section>
+      <section>
+        <h2>广场场馆</h2>
+        <div id="venueList"></div>
+      </section>
+    </div>
+    <div class="zoom">
+      <button id="minus" aria-label="缩小街区">−</button
+      ><button id="plus" aria-label="放大街区">+</button>
+    </div>
+    <div id="fade"></div>
+    <script src="district.min.js"></script>
+  </body>
+</html>

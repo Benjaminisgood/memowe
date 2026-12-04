@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-*
+server/private_media/
+server/media/
+server/.data/
+build/
+dist/
+.dart_tool/
+.flutter-plugins-dependencies
+
+tools/explorer/node_modules/
