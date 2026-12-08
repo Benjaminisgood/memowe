@@ -49,10 +49,7 @@ flutter run -d <设备ID>
 
 ## 一台服务器
 
-1. 为 API 准备一个指向服务器的域名，开放 TCP 80 和 443，安装 Docker Engine 和 Compose。
-2. 将项目根目录的 `.env.example` 复制为 `.env`，填上域名、随机数据库密码和 Django 密钥。两项密钥分别可用 `openssl rand -hex 32` 生成。
-3. 在根目录执行 `docker compose up -d --build`。迁移完成后，Caddy 提供 HTTPS，API 和 WebSocket 走同一域名。访问 `https://你的域名/api/health` 应返回 `{"status":"ok"}`。
-4. 单对情侣的私服可先在受限网络中配对，随后在入口封闭创建新空间的接口。数据库卷与媒体卷应配套备份。公网访问控制、通知凭据和归档权限见[服务端说明](server/README.md)。
+Docker 自托管的完整步骤（域名与端口、`.env`、`docker compose up`、健康检查、受限网络配对后封闭创建空间、备份）见[自用部署核对清单](deploy/OPS-CHECKLIST.md)。单对情侣的私服可先在受限网络中配对，随后在入口封闭创建新空间的接口。公网访问控制、通知凭据和归档权限见[服务端说明](server/README.md)。
 
 ## 在出生地见面
 

@@ -1,0 +1,11 @@
+# 配对完成后，把下面规则放进 deploy/Caddyfile 站点块、reverse_proxy 之前，
+# 然后对 edge 服务执行：docker compose exec edge caddy reload --config /etc/caddy/Caddyfile
+# 或：docker compose up -d --force-recreate edge
+#
+# 效果：公网 POST /api/spaces 返回 403，现有成员登录、换机、邀请码加入不受影响。
+
+@new_space {
+	path /api/spaces
+	method POST
+}
+respond @new_space 403

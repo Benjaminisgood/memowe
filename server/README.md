@@ -26,15 +26,7 @@ API 在保存聊天消息的数据库事务内为对方已注册设备写待发�
 
 POST `/api/anniversaries` 接受客户端生成的 `id`、`title`、`date`（YYYY-MM-DD）和 `annual`（布尔值）。两个成员均可以 PATCH 或 DELETE `/api/anniversaries/<id>`。删除后重发旧的离线创建请求会保留撤回状态。`GET /api/state` 的 `anniversaries` 数组和 `since` 版本同步返回更新。日期存为日历日，设备是否提醒由各自的本机开关决定。
 
-一对伴侣已经建好空间后，可以把下面的规则放在 `deploy/Caddyfile` 站点块的 `reverse_proxy` 前，重新加载 Caddy 即可关闭从公网新建其他空间的入口。现有成员的登录、换机和邀请码配对继续使用各自的接口。
-
-```caddyfile
-@new_space {
-    path /api/spaces
-    method POST
-}
-respond @new_space 403
-```
+一对伴侣已经建好空间后，可按 [`deploy/Caddyfile.close-create-space.snippet`](../deploy/Caddyfile.close-create-space.snippet) 关闭从公网新建其他空间的入口；规则与重载命令只在该文件维护。现有成员的登录、换机和邀请码配对继续使用各自的接口。
 
 ### 星球、真实地点与人物备注
 
