@@ -16,6 +16,22 @@ if [[ ! -f "$BACKUP_DIR/db.dump" ]]; then
   exit 1
 fi
 
+# 覆盖确认门闩：非交互须显式 CONFIRM_RESTORE=YES；交互终端须手动输入 YES。
+if [[ "${CONFIRM_RESTORE:-}" == "YES" ]]; then
+  :
+elif [[ -t 0 ]]; then
+  echo "WARNING: restore overwrites the current database and media with $BACKUP_DIR." >&2
+  read -r -p "Type YES to continue: " answer || answer=""
+  if [[ "$answer" != "YES" ]]; then
+    echo "Restore cancelled: confirmation was not YES." >&2
+    exit 1
+  fi
+else
+  echo "Refusing to restore: it overwrites the current database and media." >&2
+  echo "Re-run with CONFIRM_RESTORE=YES after confirming the target is safe." >&2
+  exit 1
+fi
+
 echo "Restoring database from $BACKUP_DIR/db.dump"
 docker compose exec -T db pg_restore -U memowe -d memowe --clean --if-exists < "$BACKUP_DIR/db.dump"
 

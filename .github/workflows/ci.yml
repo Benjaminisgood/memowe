@@ -52,3 +52,11 @@ jobs:
         run: flutter analyze
       - name: Unit and widget tests
         run: flutter test
+
+  docs-links:
+    name: docs-links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check repository-relative Markdown links
+        run: python3 tools/docs/check_md_links.py

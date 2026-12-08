@@ -24,9 +24,11 @@
 
 ```shell
 ./deploy/scripts/backup-volumes.sh
-BACKUP_DIR=./backups/<上一步目录名> ./deploy/scripts/restore-volumes.sh
+BACKUP_DIR=./backups/<上一步目录名> CONFIRM_RESTORE=YES ./deploy/scripts/restore-volumes.sh
 curl -fsS "https://$MEMOWE_DOMAIN/api/health"
 ```
+
+`restore-volumes.sh` 有覆盖确认门闩：非交互运行须设 `CONFIRM_RESTORE=YES`，交互终端须手动输入 `YES`，否则在调用 Docker 之前退出。
 
 脚本会转储 Postgres（`pg_dump -Fc`）并打包 `/data/media`。对已有真实数据的库执行 restore 前必须另做确认。
 
